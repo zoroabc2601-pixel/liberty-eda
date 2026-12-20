@@ -1,0 +1,49 @@
+{
+  "author": "Zoro",
+  "bugs": {
+    "url": "https://github.com/zoroabc2601-pixel/liberty-eda/issues"
+  },
+  "description": "Zero-dependency JavaScript parser for Liberty (.lib) standard-cell timing and power library files used by EDA/STA tools",
+  "engines": {
+    "node": ">=18"
+  },
+  "exports": {
+    ".": {
+      "default": "./src/index.js",
+      "types": "./index.d.ts"
+    }
+  },
+  "files": [
+    "src",
+    "index.d.ts",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "homepage": "https://github.com/zoroabc2601-pixel/liberty-eda",
+  "keywords": [
+    "liberty",
+    "eda",
+    "sta",
+    "static-timing-analysis",
+    "standard-cell",
+    "nldm",
+    "sky130",
+    "asap7",
+    "timing",
+    "parser"
+  ],
+  "license": "MIT",
+  "main": "./src/index.js",
+  "name": "liberty-eda",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/zoroabc2601-pixel/liberty-eda"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "type": "module",
+  "types": "./index.d.ts",
+  "version": "0.2.0"
+}

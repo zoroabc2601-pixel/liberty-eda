@@ -1,0 +1,187 @@
+/* Reduced excerpt modeled on the real Sky130 library
+ * sky130_fd_sc_hd__tt_025C_1v80.lib (12,800,135 bytes, 428 cells) as mirrored at
+ * https://raw.githubusercontent.com/The-OpenROAD-Project/OpenROAD-flow-scripts/master/flow/platforms/sky130hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib
+ * The SkyWater Sky130 PDK is Apache-2.0 (google/skywater-pdk LICENSE).
+ * Constructs, names and value shapes below follow that file (define,
+ * voltage_map, wire_load, normalized_driver_waveform, power_lut_template,
+ * pg_pin, related_power_pin/related_ground_pin, test_cell with scan pins,
+ * latch, statetable); table sizes and cell count are trimmed, and one
+ * internal_power table omits index_1 to prove power-template inheritance
+ * (the real file repeats the index inline). The type/bus cell at the end is
+ * constructed in-spec: this hd library contains no bus/type groups. */
+library ("sky130_fd_sc_hd__tt_025C_1v80") {
+    define(def_sim_opt,library,string);
+    define(sim_opt,timing,string);
+    technology("cmos");
+    delay_model : "table_lookup";
+    bus_naming_style : "%s[%d]";
+    time_unit : "1ns";
+    voltage_unit : "1V";
+    capacitive_load_unit(1.0000000000, "pf");
+    operating_conditions ("tt_025C_1v80") {
+        voltage : 1.8000000000;
+        process : 1.0000000000;
+        temperature : 25.000000000;
+        tree_type : "balanced_tree";
+    }
+    wire_load("Small") {
+      capacitance : 1.42e-05;
+      resistance : 0.0745;
+      slope : 8.3631;
+      fanout_length( 1, 23.2746);
+      fanout_length( 2, 32.1136);
+    }
+    power_lut_template ("power_inputs_1") {
+        variable_1 : "input_transition_time";
+        index_1("0.01, 0.05, 0.1");
+    }
+    lu_table_template ("del_1_7_7") {
+        variable_1 : "input_net_transition";
+        variable_2 : "total_output_net_capacitance";
+        index_1("0.01, 0.05");
+        index_2("0.001, 0.01");
+    }
+    normalized_driver_waveform ("driver_waveform_template") {
+        index_1("0.01, 0.05");
+        index_2("0.0, 0.5, 1.0");
+        driver_waveform_name : "ramp";
+        values("0.0, 0.0083333333, 0.0166666670", \
+            "0.0, 0.4166666700, 0.8333333300");
+    }
+    library_features("report_delay_calculation");
+    voltage_map("VGND", 0.0000000000);
+    voltage_map("VPB", 1.8000000000);
+    voltage_map("VPWR", 1.8000000000);
+    type ("bus4") {
+        base_type : array;
+        data_type : bit;
+        bit_width : 4;
+        bit_from : 3;
+        bit_to : 0;
+        downto : true;
+    }
+    cell ("sky130_fd_sc_hd__inv_2") {
+        leakage_power () {
+            value : 0.0017945000;
+            when : "!A";
+        }
+        area : 3.7536000000;
+        cell_footprint : "sky130_fd_sc_hd__inv";
+        cell_leakage_power : 0.0010000000;
+        pg_pin ("VGND") {
+            pg_type : "primary_ground";
+            related_bias_pin : "VPB";
+            voltage_name : "VGND";
+        }
+        pg_pin ("VNB") {
+            pg_type : "nwell";
+            physical_connection : "device_layer";
+            voltage_name : "VNB";
+        }
+        pg_pin ("VPB") {
+            pg_type : "pwell";
+            physical_connection : "device_layer";
+            voltage_name : "VPB";
+        }
+        pg_pin ("VPWR") {
+            pg_type : "primary_power";
+            related_bias_pin : "VNB";
+            voltage_name : "VPWR";
+        }
+        pin ("A") {
+            capacitance : 0.0018600000;
+            clock : "false";
+            direction : "input";
+            fall_capacitance : 0.0018000000;
+            rise_capacitance : 0.0019000000;
+            internal_power () {
+                related_pin : "A";
+                fall_power ("power_inputs_1") {
+                    values("0.0046480000, 0.0046550000, 0.0046712000");
+                }
+                rise_power ("power_inputs_1") {
+                    index_1("0.01, 0.05, 0.1");
+                    values("0.0050000000, 0.0051000000, 0.0052000000");
+                }
+            }
+        }
+        pin ("Y") {
+            direction : "output";
+            function : "(!A)";
+            max_capacitance : 0.5000000000;
+            max_transition : 1.5000000000;
+            power_down_function : "!VPWR";
+            related_ground_pin : "VGND";
+            related_power_pin : "VPWR";
+            timing () {
+                related_pin : "A";
+                timing_sense : "negative_unate";
+                timing_type : "combinational";
+                cell_rise ("del_1_7_7") {
+                    index_1("0.01, 0.05");
+                    index_2("0.001, 0.01");
+                    values("0.02, 0.03", \
+                           "0.04, 0.06");
+                }
+                cell_fall ("del_1_7_7") {
+                    values("0.018, 0.028", "0.038, 0.055");
+                }
+            }
+        }
+    }
+    cell ("sky130_fd_sc_hd__sdfxtp_1") {
+        area : 20.019200000;
+        cell_footprint : "sky130_fd_sc_hd__sdfxtp";
+        cell_leakage_power : 0.0100000000;
+        ff ("IQ","IQ_N") {
+            clocked_on : "CLK";
+            next_state : "D";
+        }
+        latch ("IQ2","IQ2_N") {
+            clear : "!RESET_B";
+            data_in : "D";
+            enable : "!GATE_N";
+        }
+        statetable ("CLK GATE","M0") {
+            table : "L L : - : L,L H : - : H,H - : - : N";
+        }
+        pin ("CLK") {
+            clock : "true";
+            direction : "input";
+        }
+        pin ("Q") {
+            direction : "output";
+            function : "IQ";
+        }
+        test_cell () {
+            ff ("IQ","IQ_N") {
+                clear : "!RESET_B";
+                clocked_on : "!CLK_N";
+                next_state : "D";
+                preset : "!SET_B";
+            }
+            pin ("Q") {
+                direction : "output";
+                function : "IQ";
+                signal_type : "test_scan_out";
+            }
+            pin ("SCD") {
+                direction : "input";
+                signal_type : "test_scan_in";
+            }
+            pin ("SCE") {
+                direction : "input";
+                signal_type : "test_scan_enable";
+            }
+        }
+    }
+    cell ("constructed__bus_cell") {
+        area : 10.0;
+        bus ("D") {
+            bus_type : "bus4";
+            direction : "input";
+            pin ("D[3]") { direction : "input"; }
+            pin ("D[0]") { direction : "input"; }
+        }
+    }
+}

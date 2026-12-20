@@ -1,0 +1,185 @@
+/* Constructed Sky130-style Liberty fixture for liberty-eda tests.
+   Values are illustrative, not taken from a foundry library. */
+// Line comment form is also supported.
+library (sky130_fd_sc_hd__tt_025C_1v80) {
+  delay_model : table_lookup;
+  time_unit : "1ns";
+  voltage_unit : "1V";
+  current_unit : "1mA";
+  capacitive_load_unit (1, pf);
+  leakage_power_unit : "1nW";
+  nom_process : 1.0;
+  nom_temperature : 25.0;
+  nom_voltage : 1.8;
+  default_operating_conditions : tt_025C_1v80;
+  slew_lower_threshold_pct_rise : 20.0;
+  comment_note : "escaped \"quote\" and \\ backslash";
+
+  operating_conditions (tt_025C_1v80) {
+    process : 1.0;
+    temperature : 25.0;
+    voltage : 1.8;
+    tree_type : balanced_tree;
+  }
+
+  lu_table_template (delay_template_3x3) {
+    variable_1 : input_net_transition;
+    variable_2 : total_output_net_capacitance;
+    index_1 ("0.01, 0.05, 0.10");
+    index_2 ("0.001, 0.01, 0.05");
+  }
+  lu_table_template (power_template_3x3) {
+    variable_1 : input_net_transition;
+    variable_2 : total_output_net_capacitance;
+    index_1 ("0.01, 0.05, 0.10");
+    index_2 ("0.001, 0.01, 0.05");
+  }
+  lu_table_template (constraint_template_3) {
+    variable_1 : constrained_pin_transition;
+    index_1 ("0.01, 0.05, 0.10");
+  }
+
+  cell (sky130_fd_sc_hd__inv_1) {
+    area : 1.8424;
+    cell_leakage_power : 12.5;
+    pin (A) {
+      direction : input;
+      capacitance : 0.00186;
+    }
+    pin (Y) {
+      direction : output;
+      function : "(!A)";
+      max_capacitance : 0.5;
+      timing () {
+        related_pin : "A";
+        timing_sense : negative_unate;
+        cell_rise (delay_template_3x3) {
+          index_1 ("0.01, 0.05, 0.10");
+          index_2 ("0.001, 0.01, 0.05");
+          values ("0.020, 0.030, 0.060", \
+                  "0.025, 0.040, 0.075", \
+                  "0.035, 0.055, 0.100");
+        }
+        cell_fall (delay_template_3x3) {
+          values ("0.018, 0.028, 0.055", \
+                  "0.023, 0.038, 0.070", \
+                  "0.033, 0.052, 0.095");
+        }
+        rise_transition (delay_template_3x3) {
+          values (0.012, 0.020, 0.045, \
+                  0.030, 0.040, 0.065, \
+                  0.060, 0.075, 0.105);
+        }
+        fall_transition (delay_template_3x3) {
+          values ("0.011, 0.019, 0.042", "0.028, 0.038, 0.062", "0.057, 0.072, 0.100");
+        }
+      }
+      internal_power () {
+        related_pin : "A";
+        rise_power (power_template_3x3) {
+          values ("0.10, 0.20, 0.40", "0.12, 0.24, 0.46", "0.15, 0.30, 0.55");
+        }
+        fall_power (power_template_3x3) {
+          values ("0.09, 0.18, 0.36", "0.11, 0.22, 0.42", "0.14, 0.27, 0.50");
+        }
+      }
+    }
+  }
+
+  cell (sky130_fd_sc_hd__nand2_1) {
+    area : 2.5536;
+    cell_leakage_power : 18.25;
+    leakage_power () {
+      when : "A & B";
+      value : 20.0;
+    }
+    pin (A) {
+      direction : input;
+      capacitance : 1.6e-3;
+    }
+    pin (B) {
+      direction : input;
+      capacitance : 0.0017;
+    }
+    pin (Y) {
+      direction : output;
+      function : "(!(A&B))";
+      timing () {
+        related_pin : "A";
+        timing_sense : negative_unate;
+        cell_rise (delay_template_3x3) {
+          values ("0.030, 0.045, 0.080", "0.035, 0.055, 0.095", "0.045, 0.070, 0.120");
+        }
+        cell_fall (delay_template_3x3) {
+          values ("0.025, 0.040, 0.070", "0.030, 0.050, 0.085", "0.040, 0.065, 0.110");
+        }
+      }
+      timing () {
+        related_pin : "B";
+        timing_sense : negative_unate;
+        when : "A";
+        cell_rise (delay_template_3x3) {
+          values ("0.032, 0.047, 0.082", "0.037, 0.057, 0.097", "0.047, 0.072, 0.122");
+        }
+      }
+    }
+    bus (DATA) {
+      bus_type : DATA_bus;
+      direction : input;
+      pin ("DATA[0]") {
+        direction : input;
+        capacitance : 0.002;
+      }
+      pin ("DATA[1]") {
+        direction : input;
+        capacitance : 0.0021;
+      }
+    }
+  }
+
+  cell (sky130_fd_sc_hd__dfxtp_1) {
+    area : 6.5;
+    cell_leakage_power : 42.0;
+    ff (IQ, IQN) {
+      clocked_on : "CLK";
+      next_state : "D";
+      clear : "(!RESET_B)";
+    }
+    pin (CLK) {
+      direction : input;
+      clock : true;
+      capacitance : 0.003;
+    }
+    pin (D) {
+      direction : input;
+      capacitance : 0.0025;
+      timing () {
+        related_pin : "CLK";
+        timing_type : setup_rising;
+        rise_constraint (constraint_template_3) {
+          values ("0.050, 0.060, 0.080");
+        }
+        fall_constraint (constraint_template_3) {
+          values ("0.045, 0.055, 0.075");
+        }
+      }
+    }
+    pin (Q) {
+      direction : output;
+      function : "IQ";
+      timing () {
+        related_pin : "CLK";
+        timing_type : rising_edge;
+        cell_rise (delay_template_3x3) {
+          values ("0.080, 0.100, 0.150", "0.085, 0.110, 0.165", "0.095, 0.125, 0.190");
+        }
+      }
+    }
+    vendor_extension_group (something) {
+      mystery_value : -1.25e+2;
+      nested () {
+        flag : true;
+      }
+    }
+  }
+}
